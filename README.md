@@ -147,4 +147,8 @@ Developed as a Java micro project to demonstrate object-oriented programming, gr
 
 ---
 
+<<<<<<< HEAD
 **SATELLITE WATCH – Monitoring Satellite Health, One Orbit at a Time.** 🚀
+=======
+**SATELLITE WATCH – Monitoring Satellite Health, One Orbit at a Time.** 🚀
+>>>>>>> 68e20481730edec4b5d9095d990e82f9326b386f
