@@ -1,0 +1,319 @@
+
+import javax.swing.*;
+import java.awt.*;
+
+// Satellite class stores satellite information
+class Satellite {
+
+    String name;
+    double battery;
+    double fuel;
+    double temperature;
+    double signal;
+    double altitude;
+
+    // Constructor
+    Satellite(String name, double battery, double fuel,
+              double temperature, double signal, double altitude) {
+
+        this.name = name;
+        this.battery = battery;
+        this.fuel = fuel;
+        this.temperature = temperature;
+        this.signal = signal;
+        this.altitude = altitude;
+    }
+
+    // Check satellite health
+    String checkHealth() {
+
+        if (battery < 20 || fuel < 10 ||
+            temperature > 70 || signal < 30) {
+
+            return "CRITICAL";
+        }
+
+        if (battery < 40 || fuel < 20 ||
+            temperature > 55 || signal < 60) {
+
+            return "WARNING";
+        }
+
+        return "NORMAL";
+    }
+}
+
+
+// Main GUI class
+public class SatelliteWatchGUI extends JFrame {
+
+    Satellite[] satellites = {
+        new Satellite("INSAT-01", 85, 72, 28, 95, 36000),
+        new Satellite("GSAT-02", 18, 45, 85, 25, 35786),
+        new Satellite("NAVIC-03", 55, 15, 60, 75, 20000)
+    };
+
+    JComboBox<String> satelliteBox;
+
+    JTextField batteryField;
+    JTextField fuelField;
+    JTextField temperatureField;
+    JTextField signalField;
+    JTextField altitudeField;
+
+    JLabel statusLabel;
+
+    public SatelliteWatchGUI() {
+
+        setTitle("SATELLITE WATCH - Control Center");
+        setSize(750, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        // Heading
+        JLabel heading = new JLabel(
+            "SATELLITE WATCH",
+            JLabel.CENTER
+        );
+
+        heading.setFont(new Font("Arial", Font.BOLD, 28));
+        heading.setForeground(Color.BLUE);
+        heading.setBorder(
+            BorderFactory.createEmptyBorder(15, 10, 10, 10)
+        );
+
+        add(heading, BorderLayout.NORTH);
+
+        // Main panel
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 15));
+        mainPanel.setBorder(
+            BorderFactory.createEmptyBorder(10, 25, 10, 25)
+        );
+
+        // Satellite selection
+        JPanel selectionPanel = new JPanel();
+
+        selectionPanel.add(new JLabel("Select Satellite:"));
+
+        String[] names = {
+            "INSAT-01",
+            "GSAT-02",
+            "NAVIC-03"
+        };
+
+        satelliteBox = new JComboBox<>(names);
+        selectionPanel.add(satelliteBox);
+
+        mainPanel.add(selectionPanel, BorderLayout.NORTH);
+
+        // Input fields
+        JPanel inputPanel = new JPanel(new GridLayout(5, 2, 10, 15));
+
+        batteryField = new JTextField();
+        fuelField = new JTextField();
+        temperatureField = new JTextField();
+        signalField = new JTextField();
+        altitudeField = new JTextField();
+
+        inputPanel.add(new JLabel("Battery (%):"));
+        inputPanel.add(batteryField);
+
+        inputPanel.add(new JLabel("Fuel (%):"));
+        inputPanel.add(fuelField);
+
+        inputPanel.add(new JLabel("Temperature (C):"));
+        inputPanel.add(temperatureField);
+
+        inputPanel.add(new JLabel("Signal Strength (%):"));
+        inputPanel.add(signalField);
+
+        inputPanel.add(new JLabel("Altitude (km):"));
+        inputPanel.add(altitudeField);
+
+        mainPanel.add(inputPanel, BorderLayout.CENTER);
+
+        add(mainPanel, BorderLayout.CENTER);
+
+        // Bottom panel
+        JPanel bottomPanel = new JPanel(new GridLayout(2, 1, 5, 10));
+
+        statusLabel = new JLabel(
+            "Health Status: NORMAL",
+            JLabel.CENTER
+        );
+
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 20));
+
+        JPanel buttonPanel = new JPanel();
+
+        JButton updateButton = new JButton("Update Data");
+        JButton resetButton = new JButton("Reset Selected");
+
+        buttonPanel.add(updateButton);
+        buttonPanel.add(resetButton);
+
+        bottomPanel.add(statusLabel);
+        bottomPanel.add(buttonPanel);
+
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        // Load first satellite
+        loadSatellite(0);
+
+        // Change satellite selection
+        satelliteBox.addActionListener(e -> {
+
+            int index = satelliteBox.getSelectedIndex();
+
+            loadSatellite(index);
+
+        });
+
+        // Update satellite information
+        updateButton.addActionListener(e -> updateSatellite());
+
+        // Reset selected satellite
+        resetButton.addActionListener(e -> {
+
+            int index = satelliteBox.getSelectedIndex();
+
+            if (index == 0) {
+                satellites[index] =
+                    new Satellite("INSAT-01", 85, 72, 28, 95, 36000);
+
+            } else if (index == 1) {
+                satellites[index] =
+                    new Satellite("GSAT-02", 18, 45, 85, 25, 35786);
+
+            } else {
+                satellites[index] =
+                    new Satellite("NAVIC-03", 55, 15, 60, 75, 20000);
+            }
+
+            loadSatellite(index);
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Satellite data has been reset!"
+            );
+        });
+
+        setVisible(true);
+    }
+
+    // Load satellite information into text fields
+    private void loadSatellite(int index) {
+
+        Satellite s = satellites[index];
+
+        batteryField.setText(String.valueOf(s.battery));
+        fuelField.setText(String.valueOf(s.fuel));
+        temperatureField.setText(String.valueOf(s.temperature));
+        signalField.setText(String.valueOf(s.signal));
+        altitudeField.setText(String.valueOf(s.altitude));
+
+        displayHealth(s.checkHealth());
+    }
+
+    // Update satellite data
+    private void updateSatellite() {
+
+        try {
+
+            int index = satelliteBox.getSelectedIndex();
+
+            double battery = Double.parseDouble(batteryField.getText());
+            double fuel = Double.parseDouble(fuelField.getText());
+            double temperature = Double.parseDouble(temperatureField.getText());
+            double signal = Double.parseDouble(signalField.getText());
+            double altitude = Double.parseDouble(altitudeField.getText());
+
+            // Validate entered values
+            if (battery < 0 || battery > 100 ||
+                fuel < 0 || fuel > 100 ||
+                signal < 0 || signal > 100 ||
+                temperature < -100 || temperature > 150 ||
+                altitude <= 0) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Please enter valid readings.\n" +
+                    "Battery, fuel and signal: 0-100\n" +
+                    "Temperature: -100 to 150\n" +
+                    "Altitude: greater than 0",
+                    "Invalid Input",
+                    JOptionPane.WARNING_MESSAGE
+                );
+
+                return;
+            }
+
+            // Save updated readings
+            Satellite s = satellites[index];
+
+            s.battery = battery;
+            s.fuel = fuel;
+            s.temperature = temperature;
+            s.signal = signal;
+            s.altitude = altitude;
+
+            // Check health
+            String health = s.checkHealth();
+
+            displayHealth(health);
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Satellite data updated successfully!\n" +
+                "Health Status: " + health
+            );
+
+            // Emergency alert
+            if (health.equals("CRITICAL")) {
+
+                JOptionPane.showMessageDialog(
+                    this,
+                    "EMERGENCY ALERT!\n\n" +
+                    s.name + " is in CRITICAL condition!\n" +
+                    "Immediate attention required.",
+                    "Satellite Emergency",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
+
+        } catch (NumberFormatException ex) {
+
+            JOptionPane.showMessageDialog(
+                this,
+                "Please enter numbers only in all fields!",
+                "Input Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    // Display health status with colour
+    private void displayHealth(String health) {
+
+        statusLabel.setText("Health Status: " + health);
+
+        if (health.equals("NORMAL")) {
+            statusLabel.setForeground(new Color(0, 130, 0));
+
+        } else if (health.equals("WARNING")) {
+            statusLabel.setForeground(new Color(200, 120, 0));
+
+        } else {
+            statusLabel.setForeground(Color.RED);
+        }
+    }
+
+    // Main method
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            new SatelliteWatchGUI();
+        });
+    }
+}
